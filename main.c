@@ -20,10 +20,10 @@ int populationMin = 0;
 int tempGrid[ROWS][COLS];
 
 int getUserInput(void);
-void initGrid(int, int, int[ROWS][COLS]);
-void processGeneration(int, int, int[ROWS][COLS]);
-int countNeighbors(int, int, int[ROWS][COLS], int, int);
-void printGrid(int, int, int[ROWS][COLS]);
+void initGrid(int[ROWS][COLS]);
+void processGeneration(int[ROWS][COLS]);
+int countNeighbors(int[ROWS][COLS], int, int);
+void printGrid(int[ROWS][COLS]);
 
 int main(void) {
     srand((unsigned int) time(NULL));
@@ -32,15 +32,15 @@ int main(void) {
     printf("\033[?25l");
 
     int grid[ROWS][COLS];
-    initGrid(ROWS, COLS, grid);
-    printGrid(ROWS, COLS, grid);
+    initGrid(grid);
+    printGrid(grid);
 
     int i, g;
     g = getUserInput();
     for (i = 0; i < g; i++) {
         generation++;
-        processGeneration(ROWS, COLS, grid);
-        printGrid(ROWS, COLS, grid);
+        processGeneration(grid);
+        printGrid(grid);
         msleep(100);
     }
 
@@ -59,13 +59,13 @@ int getUserInput(void) {
     return g;
 }
 
-void initGrid(int rows, int cols, int g[rows][cols]) {
+void initGrid(int g[ROWS][COLS]) {
     int i, j, k;
     population = 0;
 
-    for (i = 0; i < rows; i++) {
-        for (j = 0; j < cols; j++) {
-            if (i == 0 || i == (rows - 1) || j == 0 || j == (cols - 1)) {
+    for (i = 0; i < ROWS; i++) {
+        for (j = 0; j < COLS; j++) {
+            if (i == 0 || i == (ROWS - 1) || j == 0 || j == (COLS - 1)) {
                 g[i][j] = -1;   // border
             } else {
                 k = rand() % 3;
@@ -80,26 +80,26 @@ void initGrid(int rows, int cols, int g[rows][cols]) {
         }
     }
 
-    processGeneration(rows, cols, g);
+    processGeneration(g);
 }
 
-void processGeneration(int rows, int cols, int g[rows][cols]) {
+void processGeneration(int g[ROWS][COLS]) {
     int i, j, neighbors;
 
     // default next state to current state (so unchanged cells stay valid)
-    for (i = 0; i < rows; i++) {
-        for (j = 0; j < cols; j++) {
+    for (i = 0; i < ROWS; i++) {
+        for (j = 0; j < COLS; j++) {
             tempGrid[i][j] = g[i][j];
         }
     }
 
-    for (i = 0; i < rows; i++) {
-        for (j = 0; j < cols; j++) {
+    for (i = 0; i < ROWS; i++) {
+        for (j = 0; j < COLS; j++) {
             if (g[i][j] == -1) {
                 continue;
             }
 
-            neighbors = countNeighbors(rows, cols, g, i, j);
+            neighbors = countNeighbors(g, i, j);
 
             if (g[i][j] == 1 && (neighbors < 2 || neighbors > 3)) {
                 tempGrid[i][j] = 0;
@@ -111,8 +111,8 @@ void processGeneration(int rows, int cols, int g[rows][cols]) {
 
     population = 0;
 
-    for (i = 0; i < rows; i++) {
-        for (j = 0; j < cols; j++) {
+    for (i = 0; i < ROWS; i++) {
+        for (j = 0; j < COLS; j++) {
             if (g[i][j] == -1) continue;
             g[i][j] = tempGrid[i][j];
             if (g[i][j] == 1) population++;
@@ -128,14 +128,14 @@ void processGeneration(int rows, int cols, int g[rows][cols]) {
     }
 }
 
-int countNeighbors(int rows, int cols, int g[rows][cols], int x, int y) {
+int countNeighbors(int g[ROWS][COLS], int x, int y) {
     int n = 0;
     int i, j;
 
     for (i = x - 1; i <= x + 1; i++) {
         for (j = y - 1; j <= y + 1; j++) {
             if (i == x && j == y) continue;
-            if (i <= 0 || i >= rows - 1 || j <= 0 || j >= cols - 1) continue;
+            if (i <= 0 || i >= ROWS - 1 || j <= 0 || j >= COLS - 1) continue;
             if (g[i][j] != -1) {
                 n += g[i][j];
             }
@@ -145,7 +145,7 @@ int countNeighbors(int rows, int cols, int g[rows][cols], int x, int y) {
     return n;
 }
 
-void printGrid(int rows, int cols, int g[rows][cols]) {
+void printGrid(int g[ROWS][COLS]) {
     // move cursor to top-left and clear screen
     printf("\033[H\033[J");
 
@@ -153,8 +153,8 @@ void printGrid(int rows, int cols, int g[rows][cols]) {
     printf("Population: %d (MAX: %d MIN: %d)\n", population, populationMax, populationMin);
 
     int i, j;
-    for (i = 0; i < rows; i++) {
-        for (j = 0; j < cols; j++) {
+    for (i = 0; i < ROWS; i++) {
+        for (j = 0; j < COLS; j++) {
             switch (g[i][j]) {
                 case -1: putchar('*'); break;   // border
                 case  0: putchar(' '); break;   // dead
